@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Collections | Sri Anandha Jewelers{% endblock %}
+
+{% block extra_css %}
+<style>
+    .gallery-card {
+        background-color: #FFFFFF;
+        border: 1.5px solid rgba(212, 175, 55, 0.55);
+        border-radius: 14px;
+        transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+    .gallery-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 14px 30px rgba(59, 16, 24, 0.16);
+        border-color: var(--antique-gold);
+    }
+    .gallery-img-wrap {
+        overflow: hidden;
+        border-radius: 12px 12px 0 0;
+        background-color: var(--cream);
+    }
+    .gallery-img {
+        height: 260px;
+        width: 100%;
+        object-fit: contain;
+        padding: 10px;
+        transition: transform 0.45s ease;
+    }
+    .gallery-card:hover .gallery-img {
+        transform: scale(1.06);
+    }
+    .category-pill {
+        border: 1px solid var(--antique-gold);
+        color: var(--royal-maroon);
+        background-color: var(--ivory);
+        border-radius: 50px;
+        padding: 6px 16px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        text-decoration: none;
+        transition: all 0.25s ease;
+    }
+    .category-pill:hover, .category-pill.active {
+        background-color: var(--royal-maroon);
+        color: var(--antique-gold);
+        border-color: var(--royal-maroon);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-4">
+        <h1 class="text-maroon fw-bold">South Indian Bridal Collections</h1>
+        <div class="gold-divider"></div>
+        <p class="text-muted">Explore handcrafted temple jewelry, heritage harams, kasu malas, and bridal ornaments.</p>
+    </div>
+
+    <!-- Search, Filter & Sort -->
+    <form method="GET" action="{{ url_for('products') }}" class="card card-luxury p-3 mb-4">
+        <div class="row g-2 align-items-center">
+            <div class="col-md-4">
+                <input type="text" name="q" class="form-control" placeholder="Search jewelry by name..." value="{{ search_query }}">
+            </div>
+            <div class="col-md-4">
+                <select name="category" class="form-select">
+                    <option value="">All Categories</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="sort" class="form-select" onchange="this.form.submit()">
+                    <option value="">Default Sorting</option>
+                    <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                    <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                    <option value="name_asc" {% if sort_by == 'name_asc' %}selected{% endif %}>Name: A to Z</option>
+                    <option value="name_desc" {% if sort_by == 'name_desc' %}selected{% endif %}>Name: Z to A</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-maroon">Apply</button>
+            </div>
+        </div>
+    </form>
+
+    <!-- Category Filter Pills -->
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+        <a href="{{ url_for('products') }}" class="category-pill {% if not selected_category %}active{% endif %}">All Collections</a>
+        {% for cat in categories %}
+            <a href="{{ url_for('products', category=cat, q=search_query, sort=sort_by) }}" class="category-pill {% if selected_category == cat %}active{% endif %}">{{ cat }}</a>
+        {% endfor %}
+    </div>
+
+    <!-- Product Grid -->
+    <div class="row g-4">
+        {% for product in products %}
+        <div class="col-sm-6 col-md-4 col-lg-3">
+            <div class="card gallery-card h-100 overflow-hidden">
+                <div class="gallery-img-wrap">
+                    <img src="{{ product.image_url }}" class="gallery-img" alt="{{ product.name }}" loading="lazy"
+                         onerror="this.src='/images/hero.jpg'">
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <small class="text-muted">{{ product.category }}</small>
+                        <span class="badge bg-success-subtle text-success">{{ product.availability }}</span>
+                    </div>
+                    <h5 class="card-title text-maroon fs-6 fw-bold">{{ product.name }}</h5>
+                    <p class="small text-muted flex-grow-1">{{ product.description[:85] }}{% if product.description|length > 85 %}...{% endif %}</p>
+                    <p class="fw-bold fs-5 text-dark mb-3">&#8377;{{ "{:,.0f}".format(product.price|int) }}</p>
+                    <div class="d-flex gap-2">
+                        <a href="{{ url_for('product_details', product_id=product.product_id) }}" class="btn btn-maroon btn-sm flex-grow-1">View Details</a>
+                        <form method="POST" action="{{ url_for('add_to_wishlist', product_id=product.product_id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-outline-danger btn-sm" title="Add to Wishlist"><i class="bi bi-heart"></i></button>
+                        </form>
+                        <form method="POST" action="{{ url_for('add_to_cart', product_id=product.product_id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-gold btn-sm" title="Add to Cart"><i class="bi bi-bag-plus"></i></button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12 text-center py-5">
+            <i class="bi bi-search fs-1 text-muted"></i>
+            <h4 class="mt-3 text-maroon">No jewelry pieces matched your search.</h4>
+            <a href="{{ url_for('products') }}" class="btn btn-outline-dark mt-2">View All Collections</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

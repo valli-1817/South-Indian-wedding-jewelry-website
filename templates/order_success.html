@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed | Sri Anandha Jewelers{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card card-luxury p-5 text-center shadow">
+                <i class="bi bi-check-circle-fill text-success" style="font-size: 4rem;"></i>
+                <h1 class="text-maroon fw-bold mt-3">Order Confirmed!</h1>
+                <p class="text-muted">Thank you for choosing Sri Anandha Jewelers for your sacred celebration.</p>
+                <div class="bg-light p-3 rounded border my-3">
+                    <p class="mb-1"><strong>Order ID:</strong> <span class="text-maroon fw-bold">{{ order.order_id }}</span></p>
+                    <p class="mb-1"><strong>Total Paid (COD):</strong> &#8377;{{ "{:,.0f}".format(order.total_amount|int) }}</p>
+                    {% if order.discount and order.discount > 0 %}
+                    <p class="mb-1 text-success"><strong>Coupon Applied ({{ order.coupon_code }}):</strong> -&#8377;{{ "{:,.0f}".format(order.discount|int) }}</p>
+                    {% endif %}
+                    <p class="mb-0"><strong>Status:</strong> <span class="badge bg-success">{{ order.order_status }}</span></p>
+                </div>
+                <div class="d-flex justify-content-center gap-3 mt-3">
+                    <a href="{{ url_for('orders') }}" class="btn btn-maroon">View Order History</a>
+                    <a href="{{ url_for('products') }}" class="btn btn-gold">Continue Shopping</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

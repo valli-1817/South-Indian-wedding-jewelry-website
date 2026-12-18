@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Contact Us | Sri Anandha Jewelers{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h1 class="text-maroon fw-bold">Contact Our Bridal Concierge</h1>
+        <div class="gold-divider"></div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-5">
+            <div class="card card-luxury p-4 h-100">
+                <h4 class="text-maroon fw-bold mb-3">Flagship Showroom</h4>
+                <p><i class="bi bi-geo-alt-fill text-gold me-2"></i>142 Cathedral Road, Mylapore, Chennai, Tamil Nadu 600004</p>
+                <p><i class="bi bi-telephone-fill text-gold me-2"></i>+91 44 2811 4590</p>
+                <p><i class="bi bi-envelope-fill text-gold me-2"></i>concierge@srianandhajewelers.in</p>
+                <p class="mb-0"><i class="bi bi-clock-fill text-gold me-2"></i>Mon – Sun: 10:00 AM – 8:30 PM IST</p>
+            </div>
+        </div>
+        <div class="col-md-7">
+            <div class="card card-luxury p-4">
+                <h4 class="text-maroon fw-bold mb-3">Send Us a Message</h4>
+                <form method="POST" action="{{ url_for('contact') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Your Name</label>
+                        <input type="text" name="name" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Email Address</label>
+                        <input type="email" name="email" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Message</label>
+                        <textarea name="message" class="form-control" rows="4" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-maroon px-4">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Order History | Sri Anandha Jewelers{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="text-maroon fw-bold mb-4"><i class="bi bi-clock-history text-gold me-2"></i>My Order History</h1>
+
+    {% if orders %}
+    <div class="row g-4">
+        {% for order in orders %}
+        <div class="col-12">
+            <div class="card card-luxury p-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <div>
+                        <h5 class="text-maroon fw-bold mb-0">Order #{{ order.order_id }}</h5>
+                        <small class="text-muted">Placed on {{ order.created_at[:10] }} &bull; {{ order.payment_method }}</small>
+                    </div>
+                    <span class="badge bg-success fs-6">{{ order.order_status }}</span>
+                </div>
+                <ul class="list-group list-group-flush mb-3">
+                    {% for item in order['items'] %}
+                    <li class="list-group-item bg-transparent d-flex justify-content-between px-0">
+                        <span>{{ item.name }} &times; {{ item.quantity }}</span>
+                        <span>&#8377;{{ "{:,.0f}".format((item.price|int) * (item.quantity|int)) }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <div class="d-flex justify-content-between align-items-center border-top pt-2">
+                    <span class="text-muted small">
+                        {% if order.coupon_code %}Coupon: <strong>{{ order.coupon_code }}</strong> (-&#8377;{{ "{:,.0f}".format(order.discount|int) }}){% endif %}
+                    </span>
+                    <span class="fs-5 fw-bold text-maroon">Total: &#8377;{{ "{:,.0f}".format(order.total_amount|int) }}</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card card-luxury p-5 text-center">
+        <i class="bi bi-box-seam fs-1 text-muted"></i>
+        <h4 class="mt-3 text-maroon">No orders found</h4>
+        <a href="{{ url_for('products') }}" class="btn btn-maroon mx-auto mt-2">Start Shopping</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

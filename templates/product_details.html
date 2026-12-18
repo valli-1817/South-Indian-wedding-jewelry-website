@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} | Sri Anandha Jewelers{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('index') }}" class="text-maroon">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('products', category=product.category) }}" class="text-maroon">{{ product.category }}</a></li>
+            <li class="breadcrumb-item active">{{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-5 align-items-center">
+        <div class="col-md-6">
+            <div class="card card-luxury overflow-hidden">
+                <img src="{{ product.image_url }}" class="img-fluid w-100" alt="{{ product.name }}" style="max-height: 480px; object-fit: cover;"
+                     onerror="this.src='https://placehold.co/600x600/3B1018/D4AF37?text=Sri+Anandha+Jewelers'">
+            </div>
+        </div>
+        <div class="col-md-6">
+            <span class="badge badge-gold mb-2">{{ product.category }}</span>
+            <h1 class="text-maroon fw-bold mb-2">{{ product.name }}</h1>
+            <p class="text-success fw-semibold mb-3"><i class="bi bi-check-circle me-1"></i>{{ product.availability }}</p>
+            <h2 class="fw-bold text-dark mb-3">&#8377;{{ "{:,.0f}".format(product.price|int) }}</h2>
+            <p class="lead fs-6 text-muted mb-4">{{ product.description }}</p>
+
+            <div class="d-flex flex-wrap gap-3 align-items-center">
+                <form method="POST" action="{{ url_for('add_to_cart', product_id=product.product_id) }}" class="d-flex gap-2 align-items-center">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="number" name="quantity" value="1" min="1" max="10" class="form-control" style="width: 80px;">
+                    <button type="submit" class="btn btn-gold px-4 py-2"><i class="bi bi-bag-plus me-2"></i>Add to Cart</button>
+                </form>
+
+                <form method="POST" action="{{ url_for('add_to_wishlist', product_id=product.product_id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-maroon px-4 py-2"><i class="bi bi-heart me-2"></i>Add to Wishlist</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {% if related_products %}
+    <hr class="my-5 border-warning">
+    <h3 class="text-maroon fw-bold mb-4">Related Bridal Pieces</h3>
+    <div class="row g-4">
+        {% for rel in related_products %}
+        <div class="col-md-4">
+            <div class="card card-luxury h-100 overflow-hidden">
+                <img src="{{ rel.image_url }}" class="card-img-top" alt="{{ rel.name }}" style="height: 200px; object-fit: cover;"
+                     onerror="this.src='https://placehold.co/600x600/3B1018/D4AF37?text=Sri+Anandha+Jewelers'">
+                <div class="card-body">
+                    <h5 class="card-title text-maroon fs-6 fw-bold">{{ rel.name }}</h5>
+                    <p class="fw-bold mb-2">&#8377;{{ "{:,.0f}".format(rel.price|int) }}</p>
+                    <a href="{{ url_for('product_details', product_id=rel.product_id) }}" class="btn btn-maroon btn-sm">View Details</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

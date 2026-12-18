@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sri Anandha Jewelers | South Indian Bridal Jewelry{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --champagne-gold: #C9A227;
+            --ivory: #FFFDF5;
+            --warm-cream: #F8F4E9;
+            --deep-brown: #352719;
+            --antique-gold: #A67C32;
+            --royal-maroon: #5B1915;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--warm-cream);
+            color: var(--deep-brown);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, h5, .brand-font {
+            font-family: 'Playfair Display', serif;
+        }
+        /* Sticky Luxury Navbar */
+        .navbar-luxury {
+            background: rgba(255, 253, 245, 0.96);
+            backdrop-filter: blur(10px);
+            border-bottom: 1.5px solid rgba(201, 162, 39, 0.45);
+            box-shadow: 0 4px 20px rgba(53, 39, 25, 0.06);
+        }
+        .navbar-brand {
+            color: var(--deep-brown) !important;
+            font-size: 1.45rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .navbar-brand i {
+            color: var(--champagne-gold);
+        }
+        .nav-link {
+            color: var(--deep-brown) !important;
+            font-weight: 500;
+            font-size: 0.92rem;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        .nav-link::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            bottom: 2px;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--champagne-gold), var(--antique-gold));
+            transition: width 0.3s ease, left 0.3s ease;
+        }
+        .nav-link:hover::after, .nav-link.active::after {
+            width: 80%;
+            left: 10%;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: var(--antique-gold) !important;
+        }
+
+        /* Premium Animated Buttons */
+        .btn-gold, .btn-maroon, .btn-outline-gold {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.28s ease, box-shadow 0.28s ease, background 0.3s ease, color 0.3s ease;
+            border-radius: 8px;
+        }
+        .btn-gold {
+            background: linear-gradient(135deg, #D9B64E, var(--champagne-gold), var(--antique-gold));
+            color: var(--ivory);
+            font-weight: 600;
+            border: 1px solid var(--champagne-gold);
+        }
+        .btn-gold:hover {
+            background: linear-gradient(135deg, var(--champagne-gold), #B68A28);
+            color: #FFFFFF;
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 20px rgba(201, 162, 39, 0.38);
+        }
+        .btn-maroon {
+            background: linear-gradient(135deg, #6E221D, var(--royal-maroon));
+            color: var(--ivory);
+            border: 1px solid var(--champagne-gold);
+            font-weight: 500;
+        }
+        .btn-maroon:hover {
+            background: linear-gradient(135deg, var(--royal-maroon), #3D100D);
+            color: var(--champagne-gold);
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 20px rgba(91, 25, 21, 0.28);
+        }
+        .btn-outline-gold {
+            color: var(--antique-gold);
+            border: 1.5px solid var(--champagne-gold);
+            background: transparent;
+            font-weight: 500;
+        }
+        .btn-outline-gold:hover {
+            background: linear-gradient(135deg, var(--champagne-gold), var(--antique-gold));
+            color: #FFFFFF;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(201, 162, 39, 0.3);
+        }
+        /* Ripple Effect */
+        .ripple-effect {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.45);
+            transform: scale(0);
+            animation: ripple-anim 0.6s linear;
+            pointer-events: none;
+        }
+        @keyframes ripple-anim {
+            to { transform: scale(4); opacity: 0; }
+        }
+        /* Heart & Cart micro-interactions */
+        .btn-wishlist-heart:hover i {
+            animation: heart-pop 0.4s ease;
+            color: #dc3545;
+        }
+        @keyframes heart-pop {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+
+        /* Luxury Cards */
+        .card-luxury {
+            background-color: var(--ivory);
+            border: 1px solid rgba(201, 162, 39, 0.4);
+            border-radius: 12px;
+            transition: transform 0.32s ease, box-shadow 0.32s ease, border-color 0.32s ease;
+        }
+        .card-luxury:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 28px rgba(53, 39, 25, 0.12);
+            border-color: var(--champagne-gold);
+        }
+        .gold-divider {
+            height: 2px;
+            width: 90px;
+            background: linear-gradient(90deg, transparent, var(--champagne-gold), transparent);
+            margin: 0.75rem auto 1.5rem;
+        }
+        .text-gold { color: var(--champagne-gold) !important; }
+        .text-maroon { color: var(--royal-maroon) !important; }
+        .badge-gold {
+            background-color: var(--champagne-gold);
+            color: var(--ivory);
+        }
+
+        /* Footer */
+        footer {
+            background: linear-gradient(180deg, #352719, #24190F);
+            color: var(--ivory);
+            border-top: 3px solid var(--champagne-gold);
+            margin-top: auto;
+        }
+        footer a {
+            color: var(--warm-cream);
+            text-decoration: none;
+            transition: color 0.25s;
+        }
+        footer a:hover {
+            color: var(--champagne-gold);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-luxury sticky-top py-2">
+        <div class="container">
+            <a class="navbar-brand brand-font d-flex align-items-center" href="{{ url_for('index') }}">
+                <i class="bi bi-gem me-2"></i>Sri Anandha Jewelers
+            </a>
+            <button class="navbar-toggler border-warning" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('products') }}">Collections</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}#new-arrivals">New Arrivals</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('quiz') }}">Take Quiz</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('about') }}">About Us</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('contact') }}">Contact Us</a></li>
+                </ul>
+                <div class="d-flex align-items-center gap-3">
+                    <a class="text-maroon text-decoration-none position-relative" href="{{ url_for('wishlist') }}" title="Wishlist" aria-label="Wishlist">
+                        <i class="bi bi-heart fs-5"></i>
+                        <span class="badge badge-gold rounded-pill">{{ wishlist_count }}</span>
+                    </a>
+                    <a class="text-maroon text-decoration-none position-relative" href="{{ url_for('cart') }}" title="Shopping Cart" aria-label="Shopping Cart">
+                        <i class="bi bi-bag fs-5"></i>
+                        <span class="badge badge-gold rounded-pill">{{ cart_count }}</span>
+                    </a>
+                    {% if session.get('user_id') %}
+                        <a class="text-maroon text-decoration-none" href="{{ url_for('dashboard') }}" title="Dashboard" aria-label="Dashboard">
+                            <i class="bi bi-person-circle fs-5"></i>
+                        </a>
+                        <a class="text-maroon text-decoration-none" href="{{ url_for('logout') }}" title="Logout" aria-label="Logout">
+                            <i class="bi bi-box-arrow-right fs-5"></i>
+                        </a>
+                    {% else %}
+                        <a class="text-maroon text-decoration-none" href="{{ url_for('login') }}" title="Account / Login" aria-label="Account / Login">
+                            <i class="bi bi-person-circle fs-5"></i>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <main class="flex-grow-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="pt-5 pb-3 mt-5">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <h4 class="text-gold brand-font"><i class="bi bi-gem me-2"></i>Sri Anandha Jewelers</h4>
+                    <p class="small mt-2 opacity-75">
+                        Where South Indian temple heritage meets international luxury. Handcrafted bridal gold, antique Nakshi, and diamond ornaments.
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <h5 class="text-gold brand-font">Quick Links</h5>
+                    <ul class="list-unstyled small mt-2">
+                        <li class="mb-1"><a href="{{ url_for('products') }}">All Collections</a></li>
+                        <li class="mb-1"><a href="{{ url_for('products', category='Bridal Jewelry Sets') }}">Bridal Jewelry</a></li>
+                        <li class="mb-1"><a href="{{ url_for('quiz') }}">Traditional Jewelry Quiz (Win 10% Off)</a></li>
+                        <li class="mb-1"><a href="{{ url_for('about') }}">About Us</a></li>
+                        <li class="mb-1"><a href="{{ url_for('contact') }}">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5 class="text-gold brand-font">Flagship Showroom</h5>
+                    <p class="small mb-1"><i class="bi bi-geo-alt me-2 text-gold"></i>142 Cathedral Road, Mylapore, Chennai, TN</p>
+                    <p class="small mb-1"><i class="bi bi-telephone me-2 text-gold"></i>+91 44 2811 4590</p>
+                    <p class="small mb-3"><i class="bi bi-envelope me-2 text-gold"></i>concierge@srianandhajewelers.in</p>
+                    <div class="d-flex gap-3 fs-5">
+                        <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                        <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                        <a href="#" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="border-warning opacity-25 mt-4">
+            <p class="text-center small mb-0 opacity-75">&copy; {{ current_year }} Sri Anandha Jewelers. All Rights Reserved. Prices shown are demonstration data.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.querySelectorAll('.btn-gold, .btn-maroon, .btn-outline-gold').forEach(btn => {
+            btn.addEventListener('click', function (e) {
+                const circle = document.createElement('span');
+                const diameter = Math.max(this.clientWidth, this.clientHeight);
+                const rect = this.getBoundingClientRect();
+                circle.style.width = circle.style.height = `${diameter}px`;
+                circle.style.left = `${e.clientX - rect.left - diameter / 2}px`;
+                circle.style.top = `${e.clientY - rect.top - diameter / 2}px`;
+                circle.classList.add('ripple-effect');
+                const existing = this.querySelector('.ripple-effect');
+                if (existing) existing.remove();
+                this.appendChild(circle);
+            });
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

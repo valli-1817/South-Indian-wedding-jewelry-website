@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Checkout | Sri Anandha Jewelers{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="text-maroon fw-bold mb-4"><i class="bi bi-shield-check text-gold me-2"></i>Secure Bridal Checkout</h1>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card card-luxury p-4">
+                <h4 class="text-maroon fw-bold mb-3">Delivery Details</h4>
+                <form method="POST" action="{{ url_for('checkout') }}" id="checkout-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Full Name</label>
+                            <input type="text" name="name" class="form-control" required value="{{ user.name if user else '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Email</label>
+                            <input type="email" name="email" class="form-control" required value="{{ user.email if user else '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Phone Number</label>
+                            <input type="tel" name="phone" class="form-control" required value="{{ user.phone if user else '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">PIN Code</label>
+                            <input type="text" name="pincode" class="form-control" required placeholder="e.g. 600004">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Delivery Address</label>
+                            <textarea name="address" class="form-control" rows="2" required placeholder="House/Flat No, Street, Landmark"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">City</label>
+                            <input type="text" name="city" class="form-control" required placeholder="e.g. Chennai">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">State</label>
+                            <input type="text" name="state" class="form-control" required placeholder="e.g. Tamil Nadu">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Apply Coupon Code (Optional)</label>
+                            <input type="text" name="coupon_code" class="form-control" placeholder="e.g. ANANDHA10XXXX">
+                            {% if coupons %}
+                            <small class="text-success">Available coupon: <strong>{{ coupons[0].coupon_code }}</strong> (10% Off)</small>
+                            {% endif %}
+                        </div>
+                        <div class="col-12">
+                            <div class="alert alert-light border mt-2 mb-0">
+                                <strong>Payment Method:</strong> Cash on Delivery (COD) — Pay securely upon insured delivery.
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-gold w-100 py-2 mt-4 fw-bold fs-5">Place Order</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card card-luxury p-4">
+                <h4 class="text-maroon fw-bold mb-3">Order Summary</h4>
+                <ul class="list-group list-group-flush mb-3">
+                    {% for item in cart_items %}
+                    <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center px-0">
+                        <div>
+                            <div class="fw-semibold">{{ item.name }}</div>
+                            <small class="text-muted">Qty: {{ item.quantity }}</small>
+                        </div>
+                        <span class="fw-bold">&#8377;{{ "{:,.0f}".format(item.line_total|int) }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <div class="d-flex justify-content-between fw-bold fs-5 text-maroon">
+                    <span>Subtotal</span>
+                    <span>&#8377;{{ "{:,.0f}".format(subtotal|int) }}</span>
+                </div>
+                <small class="text-muted mt-2">Any valid 10% coupon discount is calculated securely on the server when placing the order.</small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

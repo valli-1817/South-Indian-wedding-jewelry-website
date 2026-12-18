@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard | Sri Anandha Jewelers{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h1 class="text-maroon fw-bold mb-1">Welcome, {{ session.get('user_name') }}</h1>
+            <p class="text-muted mb-0">Manage your bridal wishlist, earned coupons, and order history.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('products') }}" class="btn btn-maroon">Browse Jewelry</a>
+            <a href="{{ url_for('quiz') }}" class="btn btn-gold">Take Jewelry Quiz</a>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card card-luxury p-3 text-center">
+                <i class="bi bi-box-seam fs-2 text-gold"></i>
+                <h3 class="fw-bold text-maroon mt-2 mb-0">{{ orders|length }}</h3>
+                <small class="text-muted">Total Orders</small>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-luxury p-3 text-center">
+                <i class="bi bi-heart fs-2 text-danger"></i>
+                <h3 class="fw-bold text-maroon mt-2 mb-0">{{ wishlist_count }}</h3>
+                <small class="text-muted">Wishlist Items</small>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-luxury p-3 text-center">
+                <i class="bi bi-bag fs-2 text-gold"></i>
+                <h3 class="fw-bold text-maroon mt-2 mb-0">{{ cart_count }}</h3>
+                <small class="text-muted">Items in Cart</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Profile & Coupons -->
+        <div class="col-lg-5">
+            <div class="card card-luxury p-4 mb-4">
+                <h4 class="text-maroon fw-bold mb-3"><i class="bi bi-person-badge me-2 text-gold"></i>Profile Details</h4>
+                {% if user %}
+                <p class="mb-1"><strong>Name:</strong> {{ user.name }}</p>
+                <p class="mb-1"><strong>Email:</strong> {{ user.email }}</p>
+                <p class="mb-0"><strong>Phone:</strong> {{ user.phone }}</p>
+                {% endif %}
+            </div>
+
+            <div class="card card-luxury p-4">
+                <h4 class="text-maroon fw-bold mb-3"><i class="bi bi-ticket-perforated me-2 text-gold"></i>Earned Coupons</h4>
+                {% if coupons %}
+                    {% for coupon in coupons %}
+                    <div class="p-3 mb-2 rounded border {% if coupon.status == 'unused' %}border-warning bg-warning-subtle{% else %}bg-light{% endif %}">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold fs-5 text-maroon">{{ coupon.coupon_code }}</span>
+                            <span class="badge {% if coupon.status == 'unused' %}bg-success{% else %}bg-secondary{% endif %} text-uppercase">{{ coupon.status }}</span>
+                        </div>
+                        <small class="text-muted">{{ coupon.discount_percentage }}% Bridal Discount</small>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted small mb-2">You haven't earned any coupons yet.</p>
+                    <a href="{{ url_for('quiz') }}" class="btn btn-gold btn-sm">Take Quiz to Win 10% Off</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recent Orders -->
+        <div class="col-lg-7">
+            <div class="card card-luxury p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="text-maroon fw-bold mb-0"><i class="bi bi-receipt me-2 text-gold"></i>Recent Orders</h4>
+                    <a href="{{ url_for('orders') }}" class="small text-maroon fw-bold">View All</a>
+                </div>
+                {% if orders %}
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders[:5] %}
+                            <tr>
+                                <td class="fw-bold text-maroon">{{ order.order_id }}</td>
+                                <td>&#8377;{{ "{:,.0f}".format(order.total_amount|int) }}</td>
+                                <td><span class="badge bg-success">{{ order.order_status }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No orders placed yet. Explore our bridal collection to place your first order.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

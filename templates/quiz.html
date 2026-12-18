@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Traditional Jewelry Quiz | Sri Anandha Jewelers{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card card-luxury p-4 p-md-5 shadow">
+                <div class="text-center mb-4">
+                    <span class="badge badge-gold px-3 py-2 mb-2">Win 10% Bridal Discount</span>
+                    <h1 class="text-maroon fw-bold">South Indian Traditional Jewelry Quiz</h1>
+                    <p class="text-muted">Answer 10 questions about South Indian bridal heritage. Score 7 or more to earn an exclusive 10% discount coupon!</p>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="mb-4" id="quiz-progress-wrap">
+                    <div class="d-flex justify-content-between small fw-semibold mb-1">
+                        <span id="question-counter">Question 1 of {{ questions|length }}</span>
+                        <span id="progress-percent">10%</span>
+                    </div>
+                    <div class="progress" style="height: 10px;">
+                        <div id="quiz-progress-bar" class="progress-bar bg-warning" role="progressbar" style="width: 10%;"></div>
+                    </div>
+                </div>
+
+                <!-- Question Container -->
+                <div id="quiz-container">
+                    <h4 id="question-text" class="text-maroon fw-bold mb-4"></h4>
+                    <div id="options-container" class="d-grid gap-2 mb-4"></div>
+                    <div class="d-flex justify-content-between">
+                        <button id="prev-btn" class="btn btn-outline-dark" disabled>Previous</button>
+                        <button id="next-btn" class="btn btn-maroon">Next</button>
+                        <button id="submit-btn" class="btn btn-gold d-none">Submit Quiz</button>
+                    </div>
+                </div>
+
+                <!-- Result Container -->
+                <div id="result-container" class="text-center d-none py-4">
+                    <i id="result-icon" class="bi bi-trophy-fill fs-1 text-gold"></i>
+                    <h2 id="result-title" class="text-maroon fw-bold mt-3"></h2>
+                    <p id="result-score" class="lead fw-semibold"></p>
+                    <div id="coupon-box" class="alert alert-warning border-warning d-none my-4">
+                        <h5 class="fw-bold text-maroon mb-1">Your 10% Discount Coupon Code:</h5>
+                        <div id="coupon-code-display" class="fs-3 fw-bold text-dark letter-spacing-1"></div>
+                        <small class="text-muted">Saved to your Dashboard. Apply it at checkout!</small>
+                    </div>
+                    <div class="d-flex justify-content-center gap-3 mt-3">
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-maroon">Go to Dashboard</a>
+                        <a href="{{ url_for('products') }}" class="btn btn-gold">Shop Now</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const questions = {{ questions|tojson }};
+    const csrfToken = "{{ csrf_token() }}";
+    let currentIndex = 0;
+    const userAnswers = {};
+
+    const questionText = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const submitBtn = document.getElementById("submit-btn");
+    const counterEl = document.getElementById("question-counter");
+    const percentEl = document.getElementById("progress-percent");
+    const progressBar = document.getElementById("quiz-progress-bar");
+
+    function renderQuestion() {
+        const q = questions[currentIndex];
+        questionText.textContent = `${currentIndex + 1}. ${q.question}`;
+        optionsContainer.innerHTML = "";
+
+        q.options.forEach(opt => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn text-start p-3 border " + (userAnswers[q.id] === opt ? "btn-maroon" : "btn-outline-dark");
+            btn.textContent = opt;
+            btn.onclick = () => {
+                userAnswers[q.id] = opt;
+                renderQuestion();
+            };
+            optionsContainer.appendChild(btn);
+        });
+
+        const pct = Math.round(((currentIndex + 1) / questions.length) * 100);
+        counterEl.textContent = `Question ${currentIndex + 1} of ${questions.length}`;
+        percentEl.textContent = `${pct}%`;
+        progressBar.style.width = `${pct}%`;
+
+        prevBtn.disabled = currentIndex === 0;
+        if (currentIndex === questions.length - 1) {
+            nextBtn.classList.add("d-none");
+            submitBtn.classList.remove("d-none");
+        } else {
+            nextBtn.classList.remove("d-none");
+            submitBtn.classList.add("d-none");
+        }
+    }
+
+    prevBtn.onclick = () => {
+        if (currentIndex > 0) {
+            currentIndex--;
+            renderQuestion();
+        }
+    };
+
+    nextBtn.onclick = () => {
+        if (currentIndex < questions.length - 1) {
+            currentIndex++;
+            renderQuestion();
+        }
+    };
+
+    submitBtn.onclick = async () => {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Evaluating...";
+        try {
+            const resp = await fetch("{{ url_for('submit_quiz') }}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": csrfToken
+                },
+                body: JSON.stringify({ answers: userAnswers })
+            });
+            const data = await resp.json();
+            document.getElementById("quiz-container").classList.add("d-none");
+            document.getElementById("quiz-progress-wrap").classList.add("d-none");
+            const resultEl = document.getElementById("result-container");
+            resultEl.classList.remove("d-none");
+
+            document.getElementById("result-score").textContent = `You scored ${data.score} out of ${data.total}!`;
+            if (data.passed) {
+                document.getElementById("result-title").textContent = "Congratulations! You Passed!";
+                if (data.coupon_code) {
+                    document.getElementById("coupon-box").classList.remove("d-none");
+                    document.getElementById("coupon-code-display").textContent = data.coupon_code;
+                }
+            } else {
+                document.getElementById("result-icon").className = "bi bi-emoji-smile fs-1 text-maroon";
+                document.getElementById("result-title").textContent = "Good Effort! Try Again to Score 7+";
+            }
+        } catch (err) {
+            alert("Unable to submit quiz. Please try again.");
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Submit Quiz";
+        }
+    };
+
+    renderQuestion();
+</script>
+{% endblock %}

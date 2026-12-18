@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+{% block title %}Sri Anandha Jewelers | Where Tradition Meets Timeless Elegance{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        background: linear-gradient(105deg, rgba(53, 39, 25, 0.84) 0%, rgba(91, 25, 21, 0.72) 55%, rgba(53, 39, 25, 0.55) 100%),
+                    url('/images/hero.jpg') center/cover no-repeat;
+        color: var(--ivory);
+        padding: 115px 0;
+        border-bottom: 3px solid var(--champagne-gold);
+    }
+    .gallery-img-wrap {
+        overflow: hidden;
+        border-radius: 10px 10px 0 0;
+        background-color: var(--warm-cream);
+    }
+    .gallery-img {
+        height: 240px;
+        width: 100%;
+        object-fit: cover;
+        transition: transform 0.45s ease;
+    }
+    .card-luxury:hover .gallery-img {
+        transform: scale(1.06);
+    }
+    .bridal-showcase {
+        background: linear-gradient(135deg, #FFFDF5 0%, #F8F4E9 100%);
+        border: 1.5px solid var(--champagne-gold);
+        border-radius: 16px;
+    }
+    .quiz-banner {
+        background: linear-gradient(135deg, #352719, #5B1915);
+        border: 2px solid var(--champagne-gold);
+        border-radius: 14px;
+        color: var(--ivory);
+    }
+    .why-card {
+        background-color: var(--ivory);
+        border: 1px solid rgba(201, 162, 39, 0.4);
+        border-radius: 12px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .why-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 24px rgba(53, 39, 25, 0.1);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- B. Luxury Hero Section -->
+<section class="hero-section text-center text-lg-start">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <span class="badge badge-gold px-3 py-2 mb-3 text-uppercase">Virtual Bridal Exhibition</span>
+                <h1 class="display-4 fw-bold mb-3">Where Tradition Meets Timeless Elegance</h1>
+                <p class="lead mb-4 opacity-90" style="max-width: 650px;">
+                    Discover the Beauty of South Indian Heritage Jewelry. Handcrafted temple necklaces, antique Nakshi harams, and luminous bridal sets.
+                </p>
+                <div class="d-flex gap-3 flex-wrap justify-content-center justify-content-lg-start">
+                    <a href="{{ url_for('products') }}" class="btn btn-gold btn-lg px-4">Explore Collections</a>
+                    <a href="{{ url_for('products', category='Bridal Jewelry Sets') }}" class="btn btn-outline-gold btn-lg px-4">Discover Bridal Collection</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- C. Featured Collections -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-4">
+            <h2 class="text-maroon fw-bold">Featured Collections</h2>
+            <div class="gold-divider"></div>
+            <p class="text-muted">Curated South Indian bridal &amp; temple jewelry categories</p>
+        </div>
+        <div class="row g-3">
+            {% for cat in categories[:6] %}
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{{ url_for('products', category=cat) }}" class="text-decoration-none">
+                    <div class="card card-luxury text-center p-3 h-100 d-flex flex-column justify-content-center">
+                        <i class="bi bi-gem fs-2 text-gold mb-2"></i>
+                        <h6 class="text-maroon mb-0 fw-semibold small">{{ cat }}</h6>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- D. Bestselling Jewelry -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="text-center mb-4">
+            <h2 class="text-maroon fw-bold">Bestselling Jewelry</h2>
+            <div class="gold-divider"></div>
+        </div>
+        <div class="row g-4">
+            {% for product in featured_products %}
+            <div class="col-sm-6 col-lg-3">
+                <div class="card card-luxury h-100 overflow-hidden">
+                    <div class="gallery-img-wrap">
+                        <img src="{{ product.image_url }}" class="gallery-img" alt="{{ product.name }}" loading="lazy"
+                             onerror="this.src='https://placehold.co/600x600/352719/C9A227?text=Sri+Anandha+Jewelers'">
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <small class="text-muted">{{ product.category }}</small>
+                            <span class="text-warning small"><i class="bi bi-star-fill"></i> 4.9</span>
+                        </div>
+                        <h5 class="card-title text-maroon fs-6 fw-bold">{{ product.name }}</h5>
+                        <p class="small text-muted flex-grow-1">{{ product.description[:72] }}...</p>
+                        <p class="fw-bold text-dark mb-3">&#8377;{{ "{:,.0f}".format(product.price|int) }}</p>
+                        <div class="d-flex gap-2">
+                            <a href="{{ url_for('product_details', product_id=product.product_id) }}" class="btn btn-maroon btn-sm flex-grow-1">View Details</a>
+                            <form method="POST" action="{{ url_for('add_to_wishlist', product_id=product.product_id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-outline-danger btn-sm btn-wishlist-heart" title="Add to Wishlist"><i class="bi bi-heart"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- E. Bridal Jewelry Showcase -->
+<section class="py-5">
+    <div class="container">
+        <div class="bridal-showcase p-4 p-md-5 shadow-sm text-center">
+            <span class="badge badge-gold px-3 py-2 mb-2">Royal Muhurtham Edit</span>
+            <h2 class="text-maroon fw-bold mb-3">The Grand South Indian Bridal Showcase</h2>
+            <p class="text-muted mx-auto" style="max-width: 720px;">
+                From sacred Lakshmi Kasu Malas and Nakshi Peacock Harams to Kemp-studded Jhumkas and Oddiyanams, each piece is handcrafted to honor centuries of Tamil and South Indian wedding heritage.
+            </p>
+            <a href="{{ url_for('products', category='Bridal Jewelry Sets') }}" class="btn btn-gold px-4 py-2 mt-2">Explore Bridal Sets</a>
+        </div>
+    </div>
+</section>
+
+<!-- F. New Arrivals -->
+<section class="py-5 bg-white" id="new-arrivals">
+    <div class="container">
+        <div class="text-center mb-4">
+            <h2 class="text-maroon fw-bold">New Arrivals</h2>
+            <div class="gold-divider"></div>
+        </div>
+        <div class="row g-4">
+            {% for product in bridal_collection %}
+            <div class="col-sm-6 col-lg-3">
+                <div class="card card-luxury h-100 overflow-hidden">
+                    <div class="gallery-img-wrap">
+                        <img src="{{ product.image_url }}" class="gallery-img" alt="{{ product.name }}" loading="lazy"
+                             onerror="this.src='https://placehold.co/600x600/352719/C9A227?text=Sri+Anandha+Jewelers'">
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <small class="text-muted mb-1">{{ product.category }}</small>
+                        <h5 class="card-title text-maroon fs-6 fw-bold">{{ product.name }}</h5>
+                        <p class="fw-bold text-dark mt-auto mb-3">&#8377;{{ "{:,.0f}".format(product.price|int) }}</p>
+                        <a href="{{ url_for('product_details', product_id=product.product_id) }}" class="btn btn-maroon btn-sm w-100">View Details</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- G. Why Choose Us -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-4">
+            <h2 class="text-maroon fw-bold">Why Choose Sri Anandha Jewelers</h2>
+            <div class="gold-divider"></div>
+        </div>
+        <div class="row g-4 text-center">
+            <div class="col-sm-6 col-lg-3">
+                <div class="why-card p-4 h-100">
+                    <i class="bi bi-award fs-1 text-gold mb-3"></i>
+                    <h5 class="text-maroon fw-bold">Traditional Craftsmanship</h5>
+                    <p class="small text-muted mb-0">Handcrafted by master South Indian artisans using authentic Nakshi &amp; Kempu techniques.</p>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="why-card p-4 h-100">
+                    <i class="bi bi-gem fs-1 text-gold mb-3"></i>
+                    <h5 class="text-maroon fw-bold">Premium Quality</h5>
+                    <p class="small text-muted mb-0">Hallmarked purity, lustrous South Sea pearls, and certified gemstones.</p>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="why-card p-4 h-100">
+                    <i class="bi bi-stars fs-1 text-gold mb-3"></i>
+                    <h5 class="text-maroon fw-bold">Exclusive Designs</h5>
+                    <p class="small text-muted mb-0">Heirloom-worthy bridal sets curated for weddings and sacred celebrations.</p>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="why-card p-4 h-100">
+                    <i class="bi bi-shield-check fs-1 text-gold mb-3"></i>
+                    <h5 class="text-maroon fw-bold">Trusted Shopping Experience</h5>
+                    <p class="small text-muted mb-0">Insured delivery, transparent pricing, and dedicated bridal concierge support.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Quiz Promotional Banner -->
+<section class="py-4">
+    <div class="container">
+        <div class="quiz-banner p-4 p-md-5 text-center shadow">
+            <i class="bi bi-trophy fs-1 text-gold mb-2"></i>
+            <h2 class="fw-bold text-gold">Test Your Heritage Knowledge &amp; Win 10% Off!</h2>
+            <p class="lead mx-auto mb-4" style="max-width: 650px;">
+                Take our 10-question Traditional South Indian Jewelry Quiz. Score 7 or more to unlock an exclusive 10% bridal discount coupon!
+            </p>
+            <a href="{{ url_for('quiz') }}" class="btn btn-gold btn-lg px-4">Take the Jewelry Quiz</a>
+        </div>
+    </div>
+</section>
+
+<!-- H. Customer Testimonials -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="text-center mb-4">
+            <h2 class="text-maroon fw-bold">Cherished by Brides</h2>
+            <div class="gold-divider"></div>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card card-luxury p-4 h-100">
+                    <div class="text-warning mb-2"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+                    <p class="fst-italic">"The Lakshmi Kasu Mala and Kempu Jhumkas I ordered for my Kanchipuram wedding looked truly royal."</p>
+                    <h6 class="text-maroon fw-bold mt-auto mb-0">— Divya Subramanian, Chennai</h6>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-luxury p-4 h-100">
+                    <div class="text-warning mb-2"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+                    <p class="fst-italic">"Taking the heritage quiz was so fun, and I used my 10% coupon on the Peacock Nakshi Haram. Seamless experience!"</p>
+                    <h6 class="text-maroon fw-bold mt-auto mb-0">— Keerthana Nair, Coimbatore</h6>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-luxury p-4 h-100">
+                    <div class="text-warning mb-2"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+                    <p class="fst-italic">"Authentic South Indian craftsmanship with modern convenience. Their Oddiyanam completed my bridal look."</p>
+                    <h6 class="text-maroon fw-bold mt-auto mb-0">— Ananya Rao, Bengaluru</h6>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- I. Newsletter Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="card card-luxury p-4 p-md-5 text-center">
+            <h3 class="text-maroon fw-bold">Join Our Bridal Privilege List</h3>
+            <p class="text-muted mb-4">Receive private invitations to virtual bridal exhibitions and new heritage launches.</p>
+            <form method="POST" action="{{ url_for('newsletter') }}" class="row g-2 justify-content-center mx-auto" style="max-width: 520px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="col-sm-8">
+                    <input type="email" name="email" class="form-control" placeholder="Enter your email address" required>
+                </div>
+                <div class="col-sm-4 d-grid">
+                    <button type="submit" class="btn btn-gold">Subscribe</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

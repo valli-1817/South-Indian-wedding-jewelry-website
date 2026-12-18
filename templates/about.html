@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}About Us | Sri Anandha Jewelers{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h1 class="text-maroon fw-bold">Our Heritage &amp; Craftsmanship</h1>
+        <div class="gold-divider"></div>
+        <p class="lead text-muted mx-auto" style="max-width: 750px;">
+            Founded in Chennai, Sri Anandha Jewelers celebrates the timeless artistry of South Indian temple and bridal jewelry.
+        </p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card card-luxury p-4 p-md-5 text-center">
+                <h3 class="text-maroon fw-bold mb-3">A Legacy of Sacred Adornments</h3>
+                <p>
+                    Every South Indian bride deserves ornaments that carry blessings of prosperity, grace, and heritage. Our master artisans handcraft each Kasu Mala, Nakshi Haram, Vanki, and Oddiyanam using centuries-old temple jewelry techniques.
+                </p>
+                <p>
+                    Through our Virtual Bridal Exhibition, we bring the grandeur of our Mylapore flagship showroom directly to families across India and the world.
+                </p>
+                <div class="mt-3">
+                    <a href="{{ url_for('products') }}" class="btn btn-gold px-4">Explore Our Collection</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
